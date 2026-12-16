@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 const col = i => `hsl(${(i * 47 + 10) % 360},65%,68%)`;
 
@@ -218,11 +219,17 @@ function load(p, i) {
     }
 
     p.loaded = true;
-    S.rrq.push(p);
+
+    // Evitar duplicados en la cola Round Robin.
+    if (!S.rrq.includes(p)) {
+        S.rrq.push(p);
+    }
 }
 
 function release(p) {
     const i = S.blocks.findIndex(b => b.pid == p.id);
+
+    if (i < 0) return;
 
     S.blocks[i].pid = null;
     S.blocks[i].used = 0;
@@ -346,14 +353,17 @@ function admit() {
     });
 }
 
+/* =====================================
+   PLANIFICACIÓN DE PROCESOS
+===================================== */
+
 function step() {
-    if (S.end) return;
+    if (!S || S.end) return;
 
     const pol = $('pol').value;
-    const ld = S.procs.filter(p => p.loaded);
 
     if (
-        !ld.length &&
+        !S.procs.some(p => p.loaded) &&
         !S.procs.some(p => p.arr > S.t) &&
         S.procs.some(p => !p.done)
     ) {
@@ -364,29 +374,41 @@ function step() {
         return;
     }
 
-    if (pol == 'Round Robin') {
-        if (S.cur && S.qleft <= 0) {
-            S.rrq.push(S.cur);
-            S.cur = null;
-        }
+    if (pol === 'Round Robin') {
 
+        // Seleccionar un proceso cuando no hay uno ejecutándose.
         if (!S.cur) {
             S.cur = S.rrq.shift() || null;
 
-            S.qleft = Math.max(
+            const quantum = Number($('q').value);
+
+            const quantumUnits = Math.max(
                 1,
-                Math.round(
-                    (+$('q').value || S.dt) / S.dt
+                Math.ceil(
+                    (quantum > 0 ? quantum : S.dt) /
+                    S.dt - 1e-9
                 )
             );
+
+            S.qleft = S.cur ? quantumUnits : 0;
         }
-    } else if (pol == 'SRTF') {
+
+    } else if (pol === 'SRTF') {
+
+        const ld = S.procs.filter(p => p.loaded);
+
         S.cur = ld.sort((a, b) =>
-            a.rem - b.rem || a.arr - b.arr
+            a.rem - b.rem ||
+            a.arr - b.arr ||
+            a.id - b.id
         )[0] || null;
+
     } else if (!S.cur) {
+
+        const ld = S.procs.filter(p => p.loaded);
+
         S.cur = ld.sort((a, b) =>
-            (pol == 'SJF' ? a.burst - b.burst : 0) ||
+            (pol === 'SJF' ? a.burst - b.burst : 0) ||
             a.arr - b.arr ||
             a.id - b.id
         )[0] || null;
@@ -394,6 +416,7 @@ function step() {
 
     const c = S.cur;
 
+    // Registrar el proceso ejecutado.
     S.gantt.push(c ? c.id : 0);
 
     if (c) {
@@ -402,15 +425,35 @@ function step() {
         }
 
         c.rem--;
-        S.qleft--;
+
+        if (pol === 'Round Robin') {
+            S.qleft--;
+        }
     }
 
     S.t++;
 
+    // Primero se comprueba si el proceso terminó.
     if (c && c.rem <= 0) {
         release(c);
+
         S.rrq = S.rrq.filter(p => p !== c);
+
         S.cur = null;
+        S.qleft = 0;
+
+    } else if (
+        c &&
+        pol === 'Round Robin' &&
+        S.qleft <= 0
+    ) {
+        // Quantum agotado: vuelve al final de la cola.
+        if (!S.rrq.includes(c)) {
+            S.rrq.push(c);
+        }
+
+        S.cur = null;
+        S.qleft = 0;
     }
 
     if (S.procs.every(p => p.done)) {
@@ -645,22 +688,43 @@ function draw() {
         </tr>
     `;
 
-    const busy = S.gantt.filter(g => g).length;
-    const el = S.gantt.length;
+    // Métricas de utilización.
+    const busy = S.gantt.filter(g => g !== 0).length;
+    const elapsed = S.gantt.length;
 
-    const u = (n, pct, d) => `
+    const cpuPercent = elapsed > 0
+        ? (busy / elapsed) * 100
+        : 0;
+
+    const ramPercent = T > 0
+        ? (i.occ / T) * 100
+        : 0;
+
+    const u = (name, pct, detail) => `
         <div class="u">
-            ${n}: <b>${pct.toFixed(1)}%</b> (${d})
+            ${name}: <b>${pct.toFixed(1)}%</b> (${detail})
             <div class="tr">
-                <div style="width:${pct}%"></div>
+                <div style="width:${Math.min(100, pct)}%"></div>
             </div>
         </div>
     `;
 
     $('uso').innerHTML =
-        u('RAM ocupada', i.occ / T * 100, i.occ + 'K de ' + T + 'K') +
-        u('CPU ocupada', el ? busy / el * 100 : 0,
-            fmt(busy) + ' s de ' + fmt(el) + ' s');
+        u(
+            'RAM ocupada',
+            ramPercent,
+            i.occ + 'K de ' + T + 'K'
+        ) +
+        u(
+            'CPU ocupada',
+            cpuPercent,
+            fmt(busy) + ' s de ' + fmt(elapsed) + ' s'
+        ) +
+        `
+        <div class="u">
+            Tiempo simulado: <b>${fmt(S.t)} s</b>
+        </div>
+        `;
 
     const w = S.procs
         .filter(p => p.arr <= S.t && !p.loaded && !p.done)
