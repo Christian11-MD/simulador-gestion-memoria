@@ -1,0 +1,250 @@
+:root {
+    --bg: #fff;
+    --fg: #1d2b36;
+    --card: #f4f9fd;
+    --line: #c9dceb;
+    --ac: #3a9bdc;
+    --acd: #2a7fbb;
+    --fi: #f2c9c9;
+    --free: #fff;
+    --so: #aab6c0
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.4 system-ui, Segoe UI, Arial, sans-serif;
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    flex-wrap: wrap;
+    align-items: flex-start
+}
+
+h2 {
+    font-size: 15px;
+    margin: 0 0 8px
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px
+}
+
+#cfg {
+    width: 340px;
+    max-width: 100%
+}
+
+#sim {
+    flex: 1;
+    min-width: 320px
+}
+
+label {
+    display: block;
+    margin: 6px 0 2px;
+    font-size: 12px
+}
+
+input,
+select {
+    width: 100%;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--fg)
+}
+
+.row {
+    display: flex;
+    gap: 8px
+}
+
+.row>div {
+    flex: 1
+}
+
+button {
+    background: var(--ac);
+    color: #fff;
+    border: 0;
+    border-radius: 4px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font: inherit
+}
+
+button:hover {
+    background: var(--acd)
+}
+
+button.s {
+    background: transparent;
+    color: var(--acd);
+    border: 1px solid var(--ac);
+    padding: 3px 8px
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 6px
+}
+
+td,
+th {
+    border-bottom: 1px solid var(--line);
+    padding: 3px;
+    text-align: left;
+    font-size: 12px
+}
+
+td input {
+    padding: 3px;
+    width: 100%
+}
+
+.bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    align-items: center
+}
+
+.bar select {
+    width: auto
+}
+
+.mem {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--fg);
+    width: 150px;
+    height: 400px
+}
+
+.blk {
+    flex-basis: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--fg);
+    font-size: 11px;
+    overflow: hidden
+}
+
+.blk:first-child {
+    border-top: 0
+}
+
+.blk div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-basis: 0;
+    min-height: 0;
+    overflow: hidden;
+    white-space: nowrap
+}
+
+.fi {
+    background: var(--fi)
+}
+
+.fr {
+    background: var(--free)
+}
+
+.so {
+    background: var(--so)
+}
+
+.main {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap
+}
+
+.side {
+    flex: 1;
+    min-width: 260px
+}
+
+.ind td:nth-child(n+2) {
+    text-align: right
+}
+
+#hist {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px 0;
+    align-items: flex-start
+}
+
+#hist .mem {
+    width: 48px;
+    height: 150px;
+    border-width: 1px;
+    font-size: 9px
+}
+
+#hist span {
+    display: block;
+    text-align: center;
+    font-size: 11px
+}
+
+.g {
+    display: flex;
+    overflow-x: auto
+}
+
+.g div {
+    min-width: 26px;
+    text-align: center;
+    border: 1px solid var(--line);
+    font-size: 11px;
+    padding: 2px 0
+}
+
+.leg {
+    font-size: 12px;
+    margin: 6px 0
+}
+
+.fe {
+    background: repeating-linear-gradient(45deg, #f6d9a8, #f6d9a8 4px, var(--free) 4px, var(--free) 8px)
+}
+
+.u {
+    margin: 4px 0;
+    font-size: 12px
+}
+
+.tr {
+    height: 10px;
+    background: var(--line);
+    border-radius: 5px;
+    overflow: hidden
+}
+
+.tr div {
+    height: 100%;
+    background: var(--ac)
+}
+
+#uso {
+    margin-bottom: 10px;
+    max-width: 520px
+}

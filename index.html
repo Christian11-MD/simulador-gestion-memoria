@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simulador de gestión de memoria</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="cfg" class="panel">
+        <h2>Configuración</h2>
+        <div class="row">
+            <div><label>S.O. (K)</label><input id="so" type="number" min="0" value="10"></div>
+            <div id="rw"><label>Memoria libre (K)</label><input id="ram" type="number" min="1" value="30"></div>
+            <div><label>Paso de tiempo (s)</label><input id="dt" type="number" step="any" min="0.01" value="0.1"></div>
+        </div>
+        <div class="row">
+            <div><label>Tipo</label><select id="tipo">
+                    <option value="f">Fija</option>
+                    <option value="d">Dinámica</option>
+                </select></div>
+            <div><label>Ajuste</label><select id="fit">
+                    <option value="p">Primer ajuste</option>
+                    <option value="m">Mejor ajuste</option>
+                    <option value="w" selected>Peor ajuste</option>
+                </select></div>
+        </div>
+        <div id="pw"><label>Particiones (K, separadas por coma)</label><input id="parts" value="4,10,16">
+            <label>Colas</label><select id="cola">
+                <option value="p">Una cola por partición</option>
+                <option value="u">Cola única</option>
+            </select>
+        </div>
+        <div class="row">
+            <div><label>Planificación</label><select id="pol">
+                    <option>FCFS</option>
+                    <option>SJF</option>
+                    <option>SRTF</option>
+                    <option>Round Robin</option>
+                </select></div>
+            <div id="qw" style="display:none"><label>Quantum (s)</label><input id="q" type="number" step="any"
+                    min="0.01" value="0.2"></div>
+        </div>
+        <h2 style="margin-top:12px">Procesos</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Llegada (s)</th>
+                    <th>Estancia (s)</th>
+                    <th>Memoria K</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="pt"></tbody>
+        </table>
+        <div style="margin-top:8px"><button class="s" id="add">Agregar</button></div>
+    </div>
+    <div id="sim" class="panel">
+        <div class="bar"><button id="go">Iniciar</button><button id="stp">Paso</button><button
+                id="rst">Reiniciar</button>
+            <select id="spd">
+                <option value="1000">Lenta</option>
+                <option value="500" selected>Normal</option>
+                <option value="200">Rápida</option>
+            </select>
+            <b id="tm">t = 0</b>
+        </div>
+        <div id="uso"></div>
+        <div class="main">
+            <div>
+                <div id="mem"></div>
+                <p class="leg">Gris: S.O. · Color: proceso · Rosado: F.I. · Rayado: fragmentación externa (solo
+                    dinámica) · Blanco: libre</p>
+            </div>
+            <div class="side">
+                <table class="ind">
+                    <thead>
+                        <tr>
+                            <th>Indicador</th>
+                            <th>K</th>
+                            <th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ind"></tbody>
+                </table>
+                <p id="st" class="leg"></p>
+                <div class="leg">Gantt</div>
+                <div class="g" id="gantt"></div>
+                <div class="leg">Procesos</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Restante</th>
+                            <th>Estado</th>
+                            <th>Fin</th>
+                            <th>Retorno</th>
+                            <th>Espera</th>
+                            <th>Respuesta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ps"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4"><b>Retorno medio</b></td>
+                            <td colspan="3" id="avg">-</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4"><b>Espera media</b></td>
+                            <td colspan="3" id="avgwait">-</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4"><b>Respuesta media</b></td>
+                            <td colspan="3" id="avgresp">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <h2 style="margin-top:14px">Estado de la memoria por instante</h2>
+        <div id="hist"></div>
+        <h2 style="margin-top:14px">Indicadores por instante</h2>
+        <div style="overflow-x:auto;max-height:260px;overflow-y:auto">
+            <table id="hi">
+                <thead>
+                    <tr>
+                        <th>t (s)</th>
+                        <th>Ocupado K</th>
+                        <th>%</th>
+                        <th>Libre K</th>
+                        <th>%</th>
+                        <th>F.I. K</th>
+                        <th>%</th>
+                        <th>F.E. K</th>
+                        <th>%</th>
+                        <th>CPU % acum.</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
